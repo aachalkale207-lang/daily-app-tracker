@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Work Log</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background-color: #f4f6f8;
+      color: #222;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    h1 { text-align: center; color: #111; }
+    .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+    input[type="text"] {
+      flex: 1; padding: 12px; font-size: 16px;
+      border: 1px solid #ccc; border-radius: 6px;
+    }
+    button {
+      padding: 12px 20px; font-size: 16px; cursor: pointer;
+      background-color: #0070f3; color: white; border: none; border-radius: 6px;
+    }
+    button:hover { background-color: #005bb5; }
+    ul { list-style: none; padding: 0; }
+    li {
+      background: white; padding: 12px 16px; margin-bottom: 10px;
+      border-radius: 6px; display: flex; justify-content: space-between;
+      align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .date-tag { font-size: 12px; color: #666; display: block; margin-top: 4px; }
+    .delete-btn { background: #e00; padding: 6px 12px; font-size: 14px; }
+    .delete-btn:hover { background: #b00; }
+  </style>
+</head>
+<body>
+  <h1>Today's Completed Work</h1>
+  <div class="input-group">
+    <input type="text" id="taskInput" placeholder="What work did you finish today?" />
+    <button onclick="addTask()">Add</button>
+  </div>
+  <ul id="taskList"></ul>
+
+  <script>
+    const taskInput = document.getElementById('taskInput');
+    const taskList = document.getElementById('taskList');
+    let tasks = JSON.parse(localStorage.getItem('dailyWorkTasks')) || [];
+
+    function renderTasks() {
+      taskList.innerHTML = '';
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <div>
+            <strong>${task.text}</strong>
+            <span class="date-tag">Completed on: ${task.date}</span>
+          </div>
+          <button class="delete-btn" onclick="deleteTask(${index})">Delete</button>
+        `;
+        taskList.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (!text) return;
+      const today = new Date().toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'short', year: 'numeric'
+      });
+      tasks.unshift({ text, date: today });
+      localStorage.setItem('dailyWorkTasks', JSON.stringify(tasks));
+      taskInput.value = '';
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      localStorage.setItem('dailyWorkTasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    taskInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
